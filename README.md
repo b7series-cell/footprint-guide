@@ -1,6 +1,8 @@
 # Footprint bot guide
 
-An illustrated guide to a personal order-flow alert bot: how it reads 1-minute footprint bars, the three setups it alerts on (stacked imbalance, absorption, delta divergence), how trades are managed, its risk rules, daily routine, dashboard and alarms.
+An illustrated guide to a personal order-flow alert bot: how it reads 1-minute footprint bars, the setups it alerts on (Plan 1 stacked imbalance and absorption, Plan 2 session-profile setups; delta divergence switched off Nov 17), how trades are managed, the rules in force, a rule history with every earlier rule version, daily routine, dashboard and alarms.
+
+Older versions of the guide are kept in `versions/` (for example `versions/guide-v1.38.html`, the original rules).
 
 View it at https://b7series-cell.github.io/footprint-guide/
 
