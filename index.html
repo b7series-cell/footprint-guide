@@ -204,53 +204,67 @@ footer{padding:40px 0 70px;color:var(--muted);font-size:13px}
 @media (max-width:460px){.nav .ttl{display:none}.nav .btn{padding:6px 11px}}
 @keyframes flowdotv{from{top:-6px}to{top:calc(100% - 6px)}}
 @media (prefers-reduced-motion:reduce){.blob,.ac .bell,.conn::after,.pin{animation:none}.reveal,.nt,.rs,.ticket,.stp .ci,.ocard,.tick span,.cellw i{transition:none}}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.offtag{display:inline-block;vertical-align:middle;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--badbg);color:var(--bad)}
+.hist{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;font-size:14.5px}
+.hist th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 14px;background:var(--raise)}
+.hist td{padding:12px 14px;border-top:1px solid var(--grid);vertical-align:top}
+.hist td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist tr.now td:first-child{box-shadow:inset 4px 0 0 var(--g2)}
+.hist tr.subrow td{background:color-mix(in srgb,var(--g2) 6%,transparent)}
+.hist ul{margin:4px 0 0;padding-left:18px;color:var(--ink2)}
+.hist .pt{font-size:12px;color:var(--muted)}
+.hist .pos{color:var(--good);font-weight:700}.hist .neg{color:var(--bad);font-weight:700}
+.histwrap{overflow-x:auto;max-width:100%}
+.histnote{font-size:13.5px;color:var(--muted);margin-top:10px}
 </style></head>
 <body>
 <div class="nav"><div class="wrap"><div class="logo">F</div><span class="ttl">Footprint bot guide</span><span class="cur" id="navcur"></span><span class="sp"></span>
 <button class="btn" id="theme" type="button" aria-label="Switch light or dark">Theme</button></div><div class="prog"><i id="prog"></i></div></div>
 <main class="wrap">
 <div class="hero" id="top"><div class="blob" aria-hidden="true"></div>
-<div><h1>Three setups. <span class="grad">One bot.</span> Here's how it all works.</h1>
-<p class="sub">The bot reads Webull's 1-minute footprint for 12 stocks, alerts you when one of three order-flow setups appears, and places paper orders for morning alerts. It never touches real money.</p>
-<div class="chips"><a class="chip" href="#stacked">📈 Stacked imbalance</a><a class="chip" href="#absorption">🧱 Absorption</a><a class="chip" href="#divergence">↘️ Delta divergence</a></div>
-<div class="meta">Guide v1.38 · rules as of Nov 14, 2026 · charts are drawn examples, not real trades</div></div>
+<div><h1>Two plans. <span class="grad">One bot.</span> Here's how it all works.</h1>
+<p class="sub">The bot reads Webull's 1-minute footprint for 12 stocks and alerts on two footprint setups (Plan 1) and four session-profile setups (Plan 2). Morning alerts also go to a Webull paper account. It never touches real money.</p>
+<div class="chips"><a class="chip" href="#stacked">📈 Stacked imbalance</a><a class="chip" href="#absorption">🧱 Absorption</a><a class="chip" href="#plans">📊 Plan 2 profile setups</a><a class="chip" href="#history">🗂 Rule history</a></div>
+<div class="meta">Guide v1.65 · rules as running on the server (patch53), Dec 5, 2026 · charts are drawn examples, not real trades</div></div>
 <div class="notifs" id="notifs" aria-label="Example alerts"></div></div>
 
 <ol class="toc">
 <li><a href="#start"><span>01</span>Start here</a></li><li><a href="#how"><span>02</span>How it's wired</a></li><li><a href="#footprint"><span>03</span>Reading a footprint</a></li>
-<li><a href="#stacked"><span>04</span>Stacked imbalance</a></li><li><a href="#absorption"><span>05</span>Absorption</a></li><li><a href="#divergence"><span>06</span>Delta divergence</a></li>
-<li><a href="#manage"><span>07</span>Managing a trade</a></li><li><a href="#risk"><span>08</span>Risk rules</a></li><li><a href="#day"><span>09</span>Your day</a></li>
+<li><a href="#stacked"><span>04</span>Stacked imbalance</a></li><li><a href="#absorption"><span>05</span>Absorption</a></li><li><a href="#divergence"><span>06</span>Delta divergence (off)</a></li>
+<li><a href="#manage"><span>07</span>Managing a trade</a></li><li><a href="#risk"><span>08</span>Rules in force</a></li><li><a href="#day"><span>09</span>Your day</a></li>
 <li><a href="#dashboard"><span>10</span>The dashboard</a></li><li><a href="#alarms"><span>11</span>Alarms and Slack</a></li><li><a href="#plans"><span>12</span>Plans 2 and 3</a></li>
-<li><a href="#judge"><span>13</span>Judging results</a></li><li><a href="#fixes"><span>14</span>Fixes</a></li><li><a href="#terms"><span>15</span>Terms</a></li></ol>
+<li><a href="#judge"><span>13</span>Judging results</a></li><li><a href="#history"><span>14</span>Rule history</a></li><li><a href="#fixes"><span>15</span>Fixes</a></li><li><a href="#terms"><span>16</span>Terms</a></li></ol>
 
 <!-- 01 -->
 <section id="start" data-t="Start here"><div class="kick">01 · Start here</div><h2>What the bot does for you</h2>
-<p class="lede">It runs around the clock on a cloud server. You look at it in three places.</p>
-<div class="grid3 reveal">
-<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-5"/></svg></div><div class="lab">Look</div><h4>Live dashboard</h4><p>Alerts, open trades, charts and settings, refreshed every few seconds.</p></div>
-<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div class="lab">Listen</div><h4>Slack</h4><p>9:15 ready check, stop alarms during the day, 16:10 daily report.</p><a class="go" href="#alarms">What each message means →</a></div>
-<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></div><div class="lab">Judge</div><h4>Reports</h4><p>Each day's R and paper dollars, by setup and time of day.</p></div></div>
+<p class="lede">It runs around the clock on a cloud server. You look at it in four places.</p>
+<div class="grid4 reveal">
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-5"/></svg></div><div class="lab">Look</div><h4>Live dashboard</h4><p>Alerts, open trades, charts and settings, refreshed every few seconds. Press Help for hover explanations.</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div class="lab">Listen</div><h4>Slack</h4><p>9:15 ready check, P/L updates, stop alarms and the 16:10 report in #footprint-bot.</p><a class="go" href="#alarms">What each message means →</a></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div><div class="lab">Review</div><h4>Daily review page</h4><p>Every trade of every day, what worked, what failed, and the shadow test of proposed rules. Updated each evening.</p><a class="go" href="review/">Review page (password) →</a></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></div><div class="lab">Judge</div><h4>Reports and status light</h4><p>Each day's R and paper dollars by setup and time, plus a green or red light that says the bot is alive.</p></div></div>
 <h3>The watchlist</h3>
 <div class="tick" id="tickers"><span>NVDA</span><span>AMD</span><span>AAPL</span><span>TSLA</span><span>MU</span><span>SNDK</span><span>META</span><span>MSFT</span><span>AMZN</span><span>GOOG</span><span>AVGO</span><span>PLTR</span><span class="ref">QQQ · context only</span></div>
-<div class="call warn"><b>This is a test, not a signal service.</b>Until a setup has 40 closed trades, its numbers are too few to trust. Treat every alert as paper trading or very small size.</div>
+<div class="call warn"><b>This is a test, not a signal service.</b>The rules have been frozen since Nov 17 for about 20 trading days of paper trading before any real money. Treat every alert as paper trading or very small size.</div>
 </section>
 
 <!-- 02 -->
 <section id="how" data-t="How it's wired"><div class="kick">02 · How it's wired</div><h2>One program does everything</h2>
 <p class="lede">Data flows in from Webull, the bot decides, and the results flow out to you.</p>
-<div class="flow reveal" role="img" aria-label="Webull data and your zones go into the bot, which sends to the dashboard, the paper account and Slack">
-<div class="col"><div class="fbox"><b>Webull market data</b><small>1-min footprint bars (Nasdaq volume), price bars, premarket</small></div><div class="fbox"><b>Your LVLS zones</b><small>pasted each morning</small></div></div>
+<div class="flow reveal" role="img" aria-label="Webull data and your settings go into the bot, which sends to the dashboard, the paper account, Slack and the evening review">
+<div class="col"><div class="fbox"><b>Webull market data</b><small>1-min footprint bars (Nasdaq volume), price bars, premarket, block prints</small></div><div class="fbox"><b>Your settings</b><small>manual levels and no-trade dates (optional)</small></div></div>
 <div class="conn" aria-hidden="true"></div>
-<div class="fbox core"><b>Footprint bot on the server</b><small>Checks every closed 1-minute bar for the three setups, sizes each trade, tracks it in R, places the paper order, and raises an alarm whenever something stops.</small></div>
+<div class="fbox core"><b>Footprint bot on the server</b><small>Checks every closed 1-minute bar for Plan 1 (stacked imbalance, absorption) and Plan 2 (four profile setups), sizes each trade, tracks it in R, places paper orders for morning alerts, and raises an alarm whenever something stops. It also scores the trades its rules skipped, so you can see what they would have done.</small></div>
 <div class="conn b" aria-hidden="true"></div>
-<div class="col"><div class="fbox"><b>Dashboard</b><small>on your private network</small></div><div class="fbox"><b>Webull paper account</b><small>morning alerts</small></div><div class="fbox"><b>Slack</b><small>check, alarms, report</small></div></div></div>
-<p>Everything is also saved in the bot's output folder: <code>alerts.csv</code>, <code>outcomes.csv</code>, <code>paper_orders.csv</code>, <code>stops.csv</code> and the daily reports. The evening evaluation reads those.</p>
+<div class="col"><div class="fbox"><b>Dashboard</b><small>on your private network</small></div><div class="fbox"><b>Webull paper account</b><small>alerts from 9:31 to 11:00</small></div><div class="fbox"><b>Slack</b><small>check, P/L, alarms, report</small></div><div class="fbox"><b>Evening review</b><small>day files at 16:15, review page by about 4:35</small></div></div></div>
+<p>Everything is also saved on the server in the bot's output folder: <code>alerts.csv</code> and <code>outcomes.csv</code> (trades taken), <code>shadow.csv</code> (switched off by a rule), <code>missed.csv</code> (no free slot), <code>variant.csv</code> and <code>score.csv</code> (the shadow test), <code>paper_orders.csv</code>, <code>paper_trades.csv</code>, <code>stops.csv</code> and the daily reports. At 16:15 the server pushes the day's files to a private GitHub repo, and the evening review reads them from there. Your PC isn't needed.</p>
 <div class="call"><b>Why the share minimums are 200.</b>Webull's footprint counts only Nasdaq trades, about a quarter of all volume. The opening and closing auction prints are also removed from the 9:30 and 15:59 bars.</div>
 </section>
 
 <!-- 03 -->
 <section id="footprint" data-t="Reading a footprint"><div class="kick">03 · Reading a footprint</div><h2>Who was in a hurry, at every price</h2>
-<p class="lede">A normal candle shows four prices. A footprint bar also shows how many shares sold into the bid and how many bought at the offer, price by price. All three setups are built from these numbers.</p>
+<p class="lede">A normal candle shows four prices. A footprint bar also shows how many shares sold into the bid and how many bought at the offer, price by price. The Plan 1 setups are built from these numbers.</p>
 <div class="fpwrap">
 <figure class="fpfig" style="margin:0" aria-label="Animated footprint bar"><div class="fphead"><span></span><span style="color:var(--sellc)">Sold at bid</span><span style="color:var(--buyc)">Bought at offer</span></div><div id="fp"></div><div class="fpdelta" id="fpd">Delta: 2,090 − 550 = +1,540</div></figure>
 <div class="fpsteps" id="fpsteps">
@@ -263,23 +277,25 @@ footer{padding:40px 0 70px;color:var(--muted);font-size:13px}
 </section>
 
 <!-- 04 -->
-<section id="stacked" data-t="Stacked imbalance"><div class="kick">04 · Setup 1</div><h2>📈 Stacked imbalance</h2>
-<p class="lede">Trend continuation. Aggressive buyers win at three or more prices in a row inside one bar, at a level, with the session behind them. You go with them. Long shown; shorts are the mirror.</p>
+<section id="stacked" data-t="Stacked imbalance"><div class="kick">04 · Plan 1 · Setup 1 · 9:31 to 11:00</div><h2>📈 Stacked imbalance</h2>
+<p class="lede">Trend continuation. Aggressive buyers win at three or more prices in a row inside one bar, at a level, with the session behind them. You go with them. Long shown; shorts are the mirror. Mornings only: no new stacked trades from 11:00.</p>
 <div class="big" data-setup="stacked"></div>
 <h3>What the bot checks</h3>
 <ul class="checks">
 <li>Three or more prices in a row where buying at the offer is at least 3× the selling one tick lower, with at least 200 shares.</li>
 <li>Longs only above VWAP, shorts only below.</li>
-<li>The bar touches a level within 3 cents: prior-day POC, VAH or VAL, an LVLS zone, the premarket high or low, or a manual level.</li>
+<li>The bar touches a level within 3 cents: prior-day POC, VAH or VAL, the premarket high or low, a block print price from today, or a manual level.</li>
 <li>The bar's range is no more than 2× the session average.</li>
-<li>Confirmation: the bar's delta, a close in its strongest 40%, and the session's cumulative delta all agree.</li></ul>
+<li>Confirmation: the bar's delta, a close in its strongest 40%, and the session's cumulative delta all agree.</li>
+<li>The stop is at least 0.15% of the price away (about 30 cents on a $200 stock). Tighter stops were mostly noise.</li>
+<li>The time is before 11:00.</li></ul>
 <h3>The order</h3>
 <div class="order"><div><small>Entry</small>Market, at the signal bar's close</div><div><small>Stop</small>One tick past the whole bar</div><div><small>Targets</small>T1 1R · T2 next level, at most 3R</div><div><small>Good for</small>1 bar</div></div>
-<div class="call"><b>Why the close entry.</b>The first version bought at the stack's edge with a 3 to 6 cent stop; slippage ate up to half an R and it won about 7% of the time. The close entry with the stop past the whole bar, plus confirmation, won about 56% on the same bars. On the server, Nov 4 to 10: about +0.07R a trade, +0.16R in the morning. Settings still offers the old edge and retest entries.</div>
+<div class="call"><b>Why the close entry, and why mornings only.</b>The first version bought at the stack's edge with a 3 to 6 cent stop; slippage ate up to half an R and it won about 7% of the time. The close entry with the stop past the whole bar, plus confirmation, won about 56% on the same bars. Stacked trades made their money before 11:00, so from Nov 17 later ones are only recorded as shadow trades. Stacked shorts have carried most of the paper profit since then.</div>
 </section>
 
 <!-- 05 -->
-<section id="absorption" data-t="Absorption"><div class="kick">05 · Setup 2</div><h2>🧱 Absorption, with the day's trend</h2>
+<section id="absorption" data-t="Absorption"><div class="kick">05 · Plan 1 · Setup 2 · 9:31 to 11:00 and 12:30 to 13:30</div><h2>🧱 Absorption, with the day's trend</h2>
 <p class="lede">Buyers pile in at the top of a bar but price can't go higher: someone large is selling into them. On a weak day, that's a short. Short shown; longs are the mirror at a low on a strong day.</p>
 <div class="big" data-setup="absorb"></div>
 <h3>What the bot checks</h3>
@@ -287,14 +303,17 @@ footer{padding:40px 0 70px;color:var(--muted);font-size:13px}
 <li>At least 22% of the bar's buying, and at least 200 shares, traded at the very high.</li>
 <li>The bar closes at least 2 cents below its high: the buyers got stuck.</li>
 <li>With the day: below VWAP and session cumulative delta negative (longs: above VWAP and positive).</li>
-<li>No level is needed in this mode.</li></ul>
+<li>No level is needed in this mode.</li>
+<li>The stop is at least 0.15% of the price away.</li>
+<li>Not during the Plan 1 lunch pause (11:00 to 12:30), and no new absorption trades from 13:30.</li></ul>
 <h3>The order</h3>
 <div class="order"><div><small>Entry</small>Sell stop one tick under the bar's low</div><div><small>Stop</small>1.5× the average 1-min range (last 20 bars)</div><div><small>Targets</small>T1 1R · VWAP or POC beyond it as T2 (≤3R)</div><div><small>Good for</small>3 bars, then cancel</div></div>
-<div class="call"><b>Why trend mode.</b>Fading every absorption at a level won about 21%. Only taking it with the day, with a 1R target and a wider stop, won about 62% in research. On the server Nov 4 to 10: near break-even overall (+0.03R), +0.19R in the morning.</div>
+<div class="call"><b>Why trend mode.</b>Fading every absorption at a level won about 21%. Only taking it with the day, with a 1R target and a wider stop, won about 62% in research. The afternoon after 13:30 lost money, so it stops then. "No absorption before 11:00" is one of the rules in the shadow test (see <a href="#judge">Judging results</a>); so far it has skipped more winners than losers.</div>
 </section>
 
 <!-- 06 -->
-<section id="divergence" data-t="Delta divergence"><div class="kick">06 · Setup 3</div><h2>↘️ Delta divergence</h2>
+<section id="divergence" data-t="Delta divergence (off)"><div class="kick">06 · Plan 1 · Setup 3 · switched off Nov 17</div><h2>↘️ Delta divergence <span class="offtag">Off</span></h2>
+<div class="call bad"><b>Not traded since Nov 17 (patch41).</b>The bot still spots these and scores them as shadow trades, so you can see what they would have done, but they take no slot, get no paper order and don't count in the P/L. Kept here so the earlier results make sense.</div>
 <p class="lede">A failed push. Price makes a new high, but the bar sold more than it bought and cumulative delta doesn't confirm. Short shown; longs are the mirror at a new low.</p>
 <div class="big" data-setup="diverge"></div>
 <h3>What the bot checks</h3>
@@ -302,9 +321,9 @@ footer{padding:40px 0 70px;color:var(--muted);font-size:13px}
 <li>The bar makes a new 5-bar high.</li>
 <li>Its delta is negative, and cumulative delta is below its own 5-bar high.</li>
 <li>Price is below VWAP, the bar touches a prior-day level, and its range is normal.</li></ul>
-<h3>The order</h3>
+<h3>The order (when it was on)</h3>
 <div class="order"><div><small>Entry</small>Sell stop one tick under the bar's low</div><div><small>Stop</small>Two ticks above the bar's high</div><div><small>Targets</small>T1 1R · yesterday's VAL as T2 (≤3R)</div><div><small>Good for</small>3 bars, then cancel</div></div>
-<div class="call warn"><b>The weakest setup so far.</b>After 11:30 it lost about 30R over 164 trades (Nov 4 to 10). It holds up better in the morning, one reason paper orders stop at 11:00 from Nov 16.</div>
+<div class="call warn"><b>Why it was switched off.</b>After 11:30 it lost about 30R over 164 trades (Nov 4 to 10), and it was the only setup losing at every time of day. It was turned off on Nov 17 with the minimum stop and the lunch pause.</div>
 </section>
 
 <!-- 07 -->
@@ -319,136 +338,181 @@ footer{padding:40px 0 70px;color:var(--muted);font-size:13px}
 <div class="grid3" style="margin-top:14px">
 <div class="card"><div class="lab">First 3 bars</div><h4>Delta exit</h4><p>If cumulative delta swings against you by more than the signal bar's delta, get out at market. Logged as "delta exit".</p></div>
 <div class="card"><div class="lab">15:55 · 15:57</div><h4>End of day</h4><p>Anything still open is scored flat at 15:55. The paper account is closed out at 15:57.</p></div>
-<div class="card"><div class="lab">Size</div><h4>About 120 shares</h4><p>0.5% risk of an example $25,000 account, capped so a position never exceeds the account. On $200 stocks with tight stops the real risk is often only $5 to $18.</p></div></div>
+<div class="card"><div class="lab">Size</div><h4>About 120 shares</h4><p>0.5% risk of $25,000, capped so a position never exceeds the account. On $200 stocks with tight stops the real risk is often only $5 to $18.</p></div>
+<div class="card"><div class="lab">Fair scoring</div><h4>Targets must trade through</h4><p>A target only counts when price trades 2 cents past it, since Webull paper often doesn't fill a touch. A stop entry that gaps fills at the worse of the trigger and the bar's open.</p></div>
+<div class="card"><div class="lab">Paper account</div><h4>Two half brackets</h4><p>Each paper trade is two half-size orders, one aiming at T1 and one at T2. When T1 fills, the other half's stop moves to the entry. Unfilled entries are cancelled as soon as the bot says the alert expired.</p></div>
+<div class="card"><div class="lab">Half days</div><h4>13:00 close</h4><p>On early-close days data stops at 13:00. The live bot still scores open trades flat at 15:55; the shadow test closes at 12:55. Fixing the live close is planned before Dec 24.</p></div></div>
 </section>
 
 <!-- 08 -->
-<section id="risk" data-t="Risk rules"><div class="kick">08 · Risk rules and paper orders</div><h2>The guardrails</h2>
-<p class="lede">The bot enforces these on itself. When one is hit, it stops taking alerts and raises an alarm you must acknowledge. The loss limits are loose on purpose for the paper test; tighten them before real money.</p>
+<section id="risk" data-t="Rules in force"><div class="kick">08 · Rules in force</div><h2>The guardrails</h2>
+<p class="lede">The bot enforces these on itself. These are the rules as running now; earlier versions are in <a href="#history">Rule history</a>. When a loss limit is hit it stops that plan and raises an alarm you must acknowledge. The loss limits are loose on purpose for the paper test; tighten them before real money.</p>
 <div class="rules reveal">
 <div class="rule"><small>Daily loss stop</small><b>10% · $2,500</b><p>That plan is done for the day. Was 1.5% until Nov 13.</p></div>
 <div class="rule"><small>Losses in a row</small><b>10</b><p>Done for the day. Was 3 until Nov 3.</p></div>
-<div class="rule"><small>Open positions</small><b>Max 2</b><p>One per symbol. Extra alerts are skipped; one alarm a day says so.</p></div>
+<div class="rule"><small>Open positions</small><b>Max 2 per plan</b><p>One per symbol. Extra alerts are recorded as missed trades and scored.</p></div>
 <div class="rule"><small>Cooldown</small><b>15 minutes</b><p>No new trade in a symbol after it stops out.</p></div>
-<div class="rule"><small>Alert hours</small><b>9:31 – 15:45</b><p>Alerts and R tracking all day. Flat at 15:55 (paper 15:57).</p></div>
-<div class="rule"><small>Paper orders</small><b>9:31 – 11:00</b><p>From Mon Nov 16. Later alerts still show and are tracked, with no paper order.</p></div>
-<div class="rule"><small>No-trade dates</small><b>Settings</b><p>No alerts at all that day. FOMC, CPI, jobs day, earnings.</p></div></div>
+<div class="rule"><small>Alert hours</small><b>9:31 – 15:45</b><p>Plan 2 alerts all day. Flat at 15:55 (paper 15:57).</p></div>
+<div class="rule"><small>Plan 1 times</small><b>Stacked to 11:00</b><p>Absorption to 13:30. No new Plan 1 trades 11:00 to 12:30. From Nov 17.</p></div>
+<div class="rule"><small>Minimum stop</small><b>0.15% of price</b><p>Plan 1 trades and Plan 2 single-print fills. From Nov 17.</p></div>
+<div class="rule"><small>Delta divergence</small><b>Off</b><p>Recorded as shadow trades only. From Nov 17.</p></div>
+<div class="rule"><small>Paper orders</small><b>9:31 – 11:00</b><p>Later alerts still show and are tracked, with no paper order. From Nov 16.</p></div>
+<div class="rule"><small>No-trade dates</small><b>Settings</b><p>No alerts at all that day. The bot doesn't pause for news by itself.</p></div></div>
 <div class="call"><b>A halted plan stays halted until tomorrow.</b>Raising the limit in Settings doesn't clear it; only a restart does. Open trades are still managed while halted.</div>
 <p>Skip an alert yourself when the stock is halted or gapping on news, the spread is wider than the stop, or you can't place the stop right away. NVDA, AMD, MU and SNDK often move together: holding two is close to doubling one bet.</p>
 </section>
 
 <!-- 09 -->
-<section id="day" data-t="Your day"><div class="kick">09 · Your day</div><h2>Two jobs for you. The rest runs itself.</h2>
+<section id="day" data-t="Your day"><div class="kick">09 · Your day</div><h2>One job for you. The rest runs itself.</h2>
 <div class="steps" id="days">
-<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8 12h8M8 16h5"/></svg></div><b>Before 9:00</b><small>Paste LVLS zones</small></div>
+<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><b>Before 9:15</b><small>Glance at the calendar</small></div>
 <div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10l2 2 4-4"/></svg></div><b>9:15</b><small>Slack ready check</small></div>
-<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20h4"/></svg></div><b>9:31</b><small>Alerts start</small></div>
-<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 9v6M14 9v6"/></svg></div><b>11:00</b><small>Paper orders stop</small></div>
+<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20h4"/></svg></div><b>9:31</b><small>Alerts and paper orders start</small></div>
+<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 9v6M14 9v6"/></svg></div><b>11:00</b><small>Paper orders and stacked stop</small></div>
 <div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg></div><b>15:55</b><small>Everything flat</small></div>
-<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></div><b>16:10</b><small>Daily report</small></div></div>
+<div class="stp"><div class="ci"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></div><b>16:10 · 16:35</b><small>Report, then review</small></div></div>
 <ol class="evs">
-<li><span class="tm">Before 9:00</span><div><span class="who you">You</span><br><b>Paste today's LVLS zone list</b> in Settings → Level zones. It applies straight away. A stale list is flagged at 9:15.</div></li>
-<li><span class="tm">Before 9:00</span><div><span class="who you">You</span><br><b>Check the calendar.</b> FOMC, CPI, jobs day or a watchlist earnings day? Add it under Settings → No-trade dates.</div></li>
-<li><span class="tm">9:15</span><div><span class="who slack">Slack</span><br><b>Morning check:</b> ✅ Ready, ⚠️ Ready with warnings, or ⛔ NOT ready. It checks the bot is running, premarket data arrived, today's LVLS date, the paper account is flat, no alarms are open, and the server's disk, memory and clock. Fix anything flagged before 9:30.</div></li>
-<li><span class="tm">9:31</span><div><span class="who bot">Bot</span><br><b>Alerts start.</b> Live watch shows setups forming on the current bar; only act on a closed-bar alert.</div></li>
-<li><span class="tm">11:00</span><div><span class="who bot">Bot</span><br><b>Paper orders stop</b> for new alerts (from Nov 16). Open paper trades keep their exits.</div></li>
+<li><span class="tm">Before 9:15</span><div><span class="who you">You</span><br><b>Check the calendar if you want a day off.</b> A watchlist earnings day or anything else you'd rather skip goes under Settings → No-trade dates. There are no LVLS zones to paste any more (removed Nov 15).</div></li>
+<li><span class="tm">9:15</span><div><span class="who slack">Slack</span><br><b>Morning check:</b> ✅ Ready, ⚠️ Ready with warnings, or ⛔ NOT ready. It checks the bot is running and its page is fresh, premarket data arrived for every stock, the paper account is flat, no alarms are open, today isn't a no-trade date, and the server's disk, memory and clock. The last line lists the rules in force. Fix anything flagged before 9:30.</div></li>
+<li><span class="tm">9:31</span><div><span class="who bot">Bot</span><br><b>Alerts and paper orders start.</b> Live watch shows setups forming on the current bar; only act on a closed-bar alert.</div></li>
+<li><span class="tm">10:00 – 11:00</span><div><span class="who slack">Slack</span><br><b>P/L line</b> at 10:00, 10:30 and 11:00.</div></li>
+<li><span class="tm">11:00</span><div><span class="who bot">Bot</span><br><b>Paper orders stop</b> for new alerts, new stacked trades stop, and Plan 1 pauses until 12:30. Open paper trades keep their exits. Plan 2 keeps alerting.</div></li>
+<li><span class="tm">12:30 – 13:30</span><div><span class="who bot">Bot</span><br><b>Absorption trades again</b> until 13:30. After that, only Plan 2 opens new trades.</div></li>
+<li><span class="tm">After 11:00</span><div><span class="who slack">Slack</span><br><b>P/L line only when something happens:</b> a $250 move or a plan halt, plus check-ins at 13:00 and 15:00 and the 16:00 close.</div></li>
 <li><span class="tm">15:45 – 15:57</span><div><span class="who bot">Bot</span><br><b>Last alerts at 15:45</b>, trades scored flat at 15:55, paper account closed out at 15:57.</div></li>
-<li><span class="tm">16:10</span><div><span class="who slack">Slack</span><br><b>Daily report:</b> R and paper dollars by setup, rejects, and links to the full report, both dashboards and the evaluation doc.</div></li>
-<li><span class="tm">Overnight</span><div><span class="who bot">Bot</span><br><b>Backtest re-runs</b> by itself at the session rollover, in the background.</div></li></ol>
+<li><span class="tm">16:10</span><div><span class="who slack">Slack</span><br><b>Daily report:</b> R and paper dollars by setup, the paper vs bot check, shadow and missed trades, the shadow test line, and links.</div></li>
+<li><span class="tm">16:15 – 16:35</span><div><span class="who bot">Claude</span><br><b>Evening review.</b> The server pushes the day's files at 16:15. Claude builds the day on the review page, updates the evaluation doc, and sends one complete review message to Slack. Nothing else is posted after the close.</div></li>
+<li><span class="tm">Overnight</span><div><span class="who bot">Bot</span><br><b>Backtest re-runs</b> by itself at the session rollover, in the background.</div></li>
+<li><span class="tm">Closed days</span><div><span class="who bot">Bot</span><br><b>No posts on weekends and NYSE holidays.</b> On early-close days the P/L posts end with the 13:00 close.</div></li></ol>
 </section>
 
 <!-- 10 -->
 <section id="dashboard" data-t="The dashboard"><div class="kick">10 · The dashboard</div><h2>Every part of the screen</h2>
-<p class="lede">Open the dashboard on your private network. Hover or tap a number.</p>
+<p class="lede">Open the dashboard on your private network. Hover or tap a number. On the dashboard itself, press <b>Help</b> and hover anything.</p>
 <div class="mock reveal" id="mock">
 <div class="mh"><b>Footprint bot · Cloud server</b><span class="pin" data-p="1">1</span>
 <span class="mseg"><span class="on">Live</span><span>Scanner</span><span>Profile</span><span>Backtest</span><span>Settings</span></span><span class="pin" data-p="2">2</span>
 <span style="color:var(--muted)">Updated 10:42:05</span><span class="pin" data-p="3">3</span><span class="sp"></span>
-<span class="mseg"><span>Guide</span><span>Sound off</span></span><span class="pin" data-p="4">4</span>
-<span class="mseg"><span class="on">Today</span><span>7 days</span><span>30 days</span><span>All</span></span><span class="pin" data-p="5">5</span></div>
-<div class="pw"><b>Paper orders: morning only, 09:31-11:00 ET.</b> Alerts and R are still tracked all day.<span class="pin" data-p="6">6</span></div>
-<div class="mb"><div class="mc alarm wide">⛔ The bot stopped something · Acknowledge<span class="pin" data-p="7">7</span></div>
-<div class="mc"><b>Live watch</b><span class="pin" data-p="8">8</span><div class="sk" style="width:70%"></div><div class="sk" style="width:45%"></div></div>
-<div class="mc"><b>Progress toward 40 trades</b><span class="pin" data-p="9">9</span><div class="sk" style="width:80%"></div><div class="sk" style="width:60%"></div></div>
-<div class="mc"><b>Cumulative R</b><span class="pin" data-p="10">10</span><div class="sk" style="width:90%"></div></div>
-<div class="mc"><b>Footprint</b><span class="pin" data-p="11">11</span><div class="sk" style="width:65%"></div></div>
-<div class="mc wide"><b>Recent alerts</b><span class="pin" data-p="12">12</span><div class="sk" style="width:95%"></div><div class="sk" style="width:85%"></div></div></div></div>
+<span class="mseg"><span>Help</span><span>Guide</span><span>Review</span></span><span class="pin" data-p="4">4</span>
+<span style="flex-basis:100%;height:0"></span>
+<span class="mseg"><span>Sound off</span><span>Test alarm</span></span><span class="pin" data-p="5">5</span>
+<span class="mseg"><span class="on">Today</span><span>7 days</span><span>30 days</span><span>All</span></span><span class="pin" data-p="6">6</span></div>
+<div class="pw"><b>Paper orders: morning only, 09:31-11:00 ET.</b> Alerts and R are still tracked all day.<span class="pin" data-p="7">7</span></div>
+<div class="mb"><div class="mc alarm wide">⛔ The bot stopped something · Acknowledge<span class="pin" data-p="8">8</span></div>
+<div class="mc"><b>Live watch</b><span class="pin" data-p="9">9</span><div class="sk" style="width:70%"></div><div class="sk" style="width:45%"></div></div>
+<div class="mc"><b>Progress per setup</b><span class="pin" data-p="10">10</span><div class="sk" style="width:80%"></div><div class="sk" style="width:60%"></div></div>
+<div class="mc"><b>Cumulative R</b><span class="pin" data-p="11">11</span><div class="sk" style="width:90%"></div></div>
+<div class="mc"><b>Footprint</b><span class="pin" data-p="12">12</span><div class="sk" style="width:65%"></div></div>
+<div class="mc wide"><b>Recent alerts</b><span class="pin" data-p="13">13</span><div class="sk" style="width:95%"></div><div class="sk" style="width:85%;opacity:.45"></div></div></div></div>
 <ul class="pinlist" id="pins">
 <li data-p="1"><span class="pin">1</span><span><b>Which bot.</b> "Cloud server" is the main bot; a home PC copy shows its own name.</span></li>
 <li data-p="2"><span class="pin">2</span><span><b>Tabs.</b> Live, Scanner, Profile, Backtest, Settings. See below.</span></li>
 <li data-p="3"><span class="pin">3</span><span><b>Last update.</b> A red banner shows if the page stops updating for 90 seconds or Webull data stops.</span></li>
-<li data-p="4"><span class="pin">4</span><span><b>Guide and Sound.</b> This page, and a beep for each new alert.</span></li>
-<li data-p="5"><span class="pin">5</span><span><b>Date range</b> for the tables and the R chart.</span></li>
-<li data-p="6"><span class="pin">6</span><span><b>Paper window note.</b> Only morning alerts get paper orders.</span></li>
-<li data-p="7"><span class="pin">7</span><span><b>Stop alarm.</b> Full-screen until you press Acknowledge. See <a href="#alarms">Alarms</a>.</span></li>
-<li data-p="8"><span class="pin">8</span><span><b>Live watch.</b> Setups forming on the bar that hasn't closed. Provisional. Click a symbol for its ticker panel.</span></li>
-<li data-p="9"><span class="pin">9</span><span><b>Progress table.</b> Trades, win rate and R per setup. Click a setup name for its explainer and settings.</span></li>
-<li data-p="10"><span class="pin">10</span><span><b>Cumulative R.</b> Running total of closed trades.</span></li>
-<li data-p="11"><span class="pin">11</span><span><b>Footprint chart.</b> Latest bars, or a whole session at 1, 5 or 15 minutes, alerts marked ◆.</span></li>
-<li data-p="12"><span class="pin">12</span><span><b>Recent alerts.</b> Click a row: chart from 20 minutes before to 60 after, levels, delta and why it fired.</span></li></ul>
+<li data-p="4"><span class="pin">4</span><span><b>Help, Guide, Review.</b> Help turns on pink outlines with a short explanation on hover (remembered per browser). Guide opens this page. Review opens the daily review page.</span></li>
+<li data-p="5"><span class="pin">5</span><span><b>Sound and Test alarm.</b> A beep for each new alert, and a button that plays the stop siren once so you can set the volume.</span></li>
+<li data-p="6"><span class="pin">6</span><span><b>Date range</b> for the tables and the R chart.</span></li>
+<li data-p="7"><span class="pin">7</span><span><b>Paper window note.</b> Only morning alerts get paper orders.</span></li>
+<li data-p="8"><span class="pin">8</span><span><b>Stop alarm.</b> Full-screen with a siren until you press Acknowledge. See <a href="#alarms">Alarms</a>.</span></li>
+<li data-p="9"><span class="pin">9</span><span><b>Live watch.</b> Setups forming on the bar that hasn't closed. Provisional. Click a symbol for its ticker panel.</span></li>
+<li data-p="10"><span class="pin">10</span><span><b>Progress table.</b> Trades, win rate and R per setup. Click a setup name for its explainer and settings.</span></li>
+<li data-p="11"><span class="pin">11</span><span><b>Cumulative R.</b> Running total of closed trades.</span></li>
+<li data-p="12"><span class="pin">12</span><span><b>Footprint chart.</b> Latest bars, or a whole session at 1, 5 or 15 minutes, alerts marked ◆.</span></li>
+<li data-p="13"><span class="pin">13</span><span><b>Recent alerts.</b> Shadow trades show greyed. Click a row: chart from 20 minutes before to 60 after, levels, delta and why it fired.</span></li></ul>
 <h3>The tabs</h3>
 <div class="tabs">
 <div class="card"><div class="lab">Tab</div><h4>Live</h4><p>Today's alerts, open trades, Live watch, progress, R chart, footprint. A plan status line shows if a plan is halted.</p></div>
 <div class="card"><div class="lab">Tab · Plan 3</div><h4>Scanner</h4><p>All 12 stocks ranked by delta, long and short focus lists, block prints.</p></div>
 <div class="card"><div class="lab">Tab · Plan 2</div><h4>Profile</h4><p>Each stock against its 30-minute (TPO) profile, and the session's levels.</p></div>
 <div class="card"><div class="lab">Tab</div><h4>Backtest</h4><p>The current rules replayed over every recorded bar. Shows the last saved run; press <b>Run backtest</b> for a new one (it runs in the background). Also re-runs every night.</p></div>
-<div class="card"><div class="lab">Tab</div><h4>Settings</h4><p>Every rule, Level zones (LVLS), Manual levels, No-trade dates, Risk. Saves apply without a restart, except symbol changes.</p></div>
+<div class="card"><div class="lab">Tab</div><h4>Settings</h4><p>Every rule, Manual levels, No-trade dates, Risk, and the "Shadow tests (not traded)" group. Saves apply without a restart, except symbol changes. No changes during market hours.</p></div>
 <div class="card"><div class="lab">Page</div><h4>Daily report</h4><p>The dashboard's <code>/report</code> page shows the latest day; <code>/report/</code> plus a date shows that day.</p></div></div>
 </section>
 
 <!-- 11 -->
 <section id="alarms" data-t="Alarms and Slack"><div class="kick">11 · Alarms and Slack</div><h2>When the bot stops something</h2>
-<p class="lede">Every stop alarm shows full-screen on the dashboard until you press <b>Acknowledge</b>, and goes to Slack.</p>
+<p class="lede">Every stop alarm shows full-screen on the dashboard with a siren until you press <b>Acknowledge</b>, and goes to Slack.</p>
 <div class="al">
 <div class="ac"><span class="bell">🔔</span><span class="lv c">critical</span><b>Plan stopped for the day</b><p>The 10% daily loss or 10 losses in a row was hit. No new alerts or paper orders on that plan today.</p><div class="do">Nothing to do; it resets tomorrow.</div></div>
-<div class="ac w"><span class="bell">🔔</span><span class="lv w">warning</span><b>Alerts skipped, positions full</b><p>Two positions were open, so an alert was skipped. Raised once a day.</p><div class="do">Nothing; the count is on the dashboard.</div></div>
+<div class="ac w"><span class="bell">🔔</span><span class="lv w">warning</span><b>Alerts skipped, positions full</b><p>Two positions were open, so an alert was skipped (and scored as a missed trade). Raised once a day.</p><div class="do">Nothing; the count is on the dashboard and in the review.</div></div>
 <div class="ac w"><span class="bell">🔔</span><span class="lv w">warning</span><b>Paper order rejected</b><p>Usually <code>CAN_NOT_SELL_SHORT</code>: no shares to borrow, so no short was taken.</p><div class="do">Nothing; it's counted in the report.</div></div>
-<div class="ac w"><span class="bell">🔔</span><span class="lv w">warning</span><b>Paper order skipped or a step failed</b><p>A cancel or stop move didn't go through. If exits couldn't be placed, the position was closed at market.</p><div class="do">Check Webull's paper app shows no stray position.</div></div>
+<div class="ac w"><span class="bell">🔔</span><span class="lv w">warning</span><b>Paper order skipped or a step failed</b><p>A cancel or stop move didn't go through, or an opposite position was already open. If exits couldn't be placed, the position was closed at market.</p><div class="do">Check Webull's paper app shows no stray position.</div></div>
 <div class="ac w"><span class="bell">🔔</span><span class="lv w">warning</span><b>Closed an untracked position</b><p>At 15:57 the paper account held something the bot wasn't tracking, and it closed it.</p><div class="do">Mention it in the evening.</div></div>
-<div class="ac"><span class="bell">🔔</span><span class="lv c">critical</span><b>Paper errors</b><p>The paper API is failing repeatedly.</p><div class="do">Check the server log if it lasts.</div></div>
-<div class="ac"><span class="bell">🔔</span><span class="lv c">critical</span><b>Webull data problem</b><p>Requests failing for a minute, or no new bar for 3 minutes. Repeats every 15 minutes; "data back" when it recovers and missed minutes are pulled in.</p><div class="do">Usually wait. If it lasts, check the server.</div></div></div>
-<h3>Slack messages</h3>
+<div class="ac"><span class="bell">🔔</span><span class="lv c">critical</span><b>Paper errors</b><p>The paper API is failing repeatedly.</p><div class="do">Ask Claude if it lasts.</div></div>
+<div class="ac"><span class="bell">🔔</span><span class="lv c">critical</span><b>Webull data problem</b><p>Requests failing for a minute, or no new bar for 3 minutes. Repeats every 15 minutes; "✓ Webull data back" when it recovers and missed minutes are pulled in.</p><div class="do">Usually wait. If it lasts, check the server.</div></div></div>
+<h3>Slack messages in #footprint-bot</h3>
 <div class="grid3">
-<div class="card"><div class="lab">9:15</div><h4>✅ / ⚠️ / ⛔ Morning check</h4><p>One line per check. Fix any ⚠️ or ⛔ before 9:30.</p></div>
-<div class="card"><div class="lab">Any time</div><h4>⛔ Alarm</h4><p>A stop alarm from above, with links to the dashboard and the server.</p></div>
-<div class="card"><div class="lab">16:10</div><h4>📊 Daily report</h4><p>The day in R and paper dollars, with links to everything.</p></div></div>
+<div class="card"><div class="lab">9:15</div><h4>✅ / ⚠️ / ⛔ Morning check</h4><p>One line per check and the rules in force. Fix any ⚠️ or ⛔ before 9:30.</p></div>
+<div class="card"><div class="lab">After any restart</div><h4>Bot started</h4><p>"Bot started HH:MM ET · patch53 · market … · Webull data OK" (or FAILING). Tells you which patch is running.</p></div>
+<div class="card"><div class="lab">10:00 – 16:00</div><h4>P/L line</h4><p>Every 30 minutes to 11:00, then on a $250 move or a halt, check-ins at 13:00 and 15:00, and the 16:00 close. After 11:00 each ends with "why: …". This is the bot's heartbeat.</p></div>
+<div class="card"><div class="lab">Any time</div><h4>⛔ Alarm</h4><p>A stop alarm or data problem from above, with links to the dashboard, the server and the review page.</p></div>
+<div class="card"><div class="lab">16:10</div><h4>📊 Daily report</h4><p>The day in R and paper dollars, shadow and missed trades, the shadow test, with links to everything.</p></div>
+<div class="card"><div class="lab">About 16:35</div><h4>Claude's review</h4><p>One complete review of the day, with the "with changes" result in bold. The only Claude message after the close.</p></div></div>
+<div class="call"><b>The status light reads these posts.</b>The bot status light turns red if no P/L post arrives for 65 minutes in market hours, or Webull data is failing. Nothing is posted on weekends and holidays, so a quiet Saturday is normal.</div>
 </section>
 
 <!-- 12 -->
 <section id="plans" data-t="Plans 2 and 3"><div class="kick">12 · Plans 2 and 3</div><h2>Two more plans in the same bot</h2>
-<p class="lede">They're tracked separately, so a Plan 1 halt doesn't stop them.</p>
+<p class="lede">They're tracked separately, with their own two position slots, so a Plan 1 halt doesn't stop them. Plan 2 alerts all day (9:31 to 15:45); like Plan 1, it gets paper orders only from 9:31 to 11:00.</p>
 <div class="grid2">
-<div class="card"><div class="lab">Plan 2 · Profile tab</div><h4>Session profile setups</h4><p><b>Value edge fade:</b> inside yesterday's value, fade the edges back to POC. <b>80% rule:</b> open outside value, two 30-min closes back inside, target the far edge. <b>Opening range breakout:</b> break of the first hour with delta, defended pullback. <b>Single-print fill:</b> price returns to a thin zone and crosses it.</p></div>
-<div class="card"><div class="lab">Plan 3 · Scanner tab</div><h4>Watchlist delta scanner</h4><p>Ranks the 12 stocks by delta every poll. Top names above VWAP make the long focus list, bottom names the short list. Big single trades (block prints) become levels for the day. Focus lists don't filter Plan 1 or 2 alerts yet.</p></div></div>
+<div class="card"><div class="lab">Plan 2 · Profile tab · traded</div><h4>Four session profile setups</h4><p><b>Value edge fade:</b> inside yesterday's value, fade the edges back to POC. <b>80% rule:</b> open outside value, two 30-min closes back inside, target the far edge. <b>Opening range breakout:</b> break of the first hour with delta, defended pullback. <b>Single-print fill:</b> price returns to a thin zone and crosses it; its stop must be at least 0.15% of price (from Nov 17). Stop 3 ticks past the edge, target at least 1R; Plan 2 stops for the day after 3 crosses of the developing POC.</p></div>
+<div class="card"><div class="lab">Plan 3 · Scanner tab · not traded</div><h4>Watchlist delta scanner</h4><p>Ranks the 12 stocks by delta every poll. Top names above VWAP make the long focus list, bottom names the short list. Big single trades (block prints) become levels for the day. Focus lists don't filter Plan 1 or 2 alerts yet.</p></div></div>
 </section>
 
 <!-- 13 -->
 <section id="judge" data-t="Judging results"><div class="kick">13 · Judging results</div><h2>Pass, drop, or keep collecting</h2>
-<p class="lede">Judge each setup on its own once it has 40 closed trades. Change one setting at a time and give it time. The plan is about 20 trading days of paper with the rules frozen before real money.</p>
+<p class="lede">Judge each setup on its own once it has 40 closed trades. The plan is about 20 trading days of paper with the rules frozen (from Nov 17) before real money.</p>
 <div class="verd">
 <div class="vc"><b style="color:var(--good)">Pass</b><ul><li>Above +0.2R a trade</li><li>About 45%+ wins</li><li>Worst drawdown under 6R</li></ul></div>
 <div class="vc drop"><b style="color:var(--bad)">Drop</b><ul><li>Below 0R a trade</li><li>Under 35% wins</li><li>Drawdown over 10R</li></ul></div>
 <div class="vc mid"><b>In between</b><ul><li>Keep paper trading</li><li>Keep collecting trades</li></ul></div></div>
-<h3>Where the numbers live (private pages)</h3>
+<h3>Every signal lands in one of three piles</h3>
+<div class="grid3">
+<div class="card"><div class="lab">Taken</div><h4>Real trades</h4><p>Alerts the rules allowed and a slot was free for. They count in the P/L, the halts and the paper account.</p></div>
+<div class="card"><div class="lab">Shadow</div><h4>Switched off by a rule</h4><p>Divergence, the minimum stop, the lunch pause, the 11:00 and 13:30 cut-offs. Scored the same way, greyed, never traded.</p></div>
+<div class="card"><div class="lab">Missed</div><h4>No room</h4><p>Good signals the plan couldn't take: both slots full, cooldown, already in that stock, or halted. From Nov 19.</p></div></div>
+<h3>The shadow test: original vs with changes</h3>
+<p>Since Nov 30 the bot runs a second, untraded copy of itself with four proposed rules, so they can be judged on live data before anything changes. The real trades and the paper account are not affected.</p>
+<ul class="checks">
+<li>Stacked imbalance longs need 4 or more imbalances (shorts still 3).</li>
+<li>Wait 30 minutes after any losing exit before trading that stock again.</li>
+<li>No absorption trades before 11:00.</li>
+<li>No new trades 9:45 to 10:15 on days with a 10:00 economic release.</li></ul>
+<p>It also keeps an "honest score": the same trades with realistic fills (3 cents of entry slip on market entries, 7 on stop entries, targets 3 ticks through). The review page shows "Original vs with changes" for every day, with the "with changes" result in bold. A rule only goes live when you approve it.</p>
+<h3>Where the numbers live</h3>
 <div class="grid2">
-<div class="card"><div class="lab">Daily numbers</div><h4>Reports dashboard</h4></div>
-<div class="card"><div class="lab">Findings</div><h4>Evaluation doc</h4></div>
-<div class="card"><div class="lab">Step by step</div><h4>Trading the alerts</h4></div>
-<div class="card"><div class="lab">Everything else</div><h4>Project reference + release notes</h4></div></div>
+<a class="card" style="text-decoration:none;color:inherit" href="review/"><div class="lab">Every trade, every day (password)</div><h4>Review page →</h4></a>
+<a class="card" style="text-decoration:none;color:inherit" href="summary/"><div class="lab">Day by day (password)</div><h4>Evaluation summary →</h4></a>
+<div class="card"><div class="lab">Private pages</div><h4>Reports dashboard, evaluation doc, what-if page, project reference</h4></div></div>
 </section>
 
 <!-- 14 -->
-<section id="fixes" data-t="Fixes"><div class="kick">14 · Fixes</div><h2>When something looks wrong</h2>
-<details><summary>Dashboard won't load</summary><div class="bd">Usually your private network connection is off, or the bot just restarted. <b>Reconnect, wait a minute, press F5.</b></div></details>
-<details><summary>Red "not updating" banner</summary><div class="bd">The page lost the bot, or Webull data stopped. <b>Press F5.</b> If it stays, look for a data alarm in Slack.</div></details>
-<details><summary>9:15 says LVLS is still yesterday's list</summary><div class="bd">Today's zones weren't pasted. <b>Paste them in Settings → Level zones now.</b></div></details>
-<details><summary>9:15 says the paper account is NOT flat</summary><div class="bd">A position or order is left over. <b>Close it in Webull's paper app before 9:30.</b></div></details>
-<details><summary>No alerts for hours</summary><div class="bd">A plan is halted, it's a no-trade date, or data stopped. <b>Check the plan status line on Live and any alarms.</b></div></details>
-<details><summary>Changed a setting, nothing happened</summary><div class="bd">The page may be old, or it was a symbol change, which needs a restart. <b>Press F5; restart the bot for symbol changes.</b> The Backtest tab won't change until you press Run backtest or the nightly run.</div></details>
+<section id="history" data-t="Rule history"><div class="kick">14 · Rule history</div><h2>Every rule version, and how it did</h2>
+<p class="lede">When the rules change, the sections above are rewritten to match, and a new row starts here. Older rows keep their dates, what changed and their results, so earlier tests stay comparable. Each date opens that day on the review page.</p>
+<!-- HISTORY:BEGIN -->
+<div class="histwrap reveal"><table class="hist"><thead><tr><th>Dates</th><th>Rule version and what changed</th><th>Days</th></tr></thead><tbody>
+<tr class=""><td><a href="review/#nov2">Nov 2</a> – <a href="review/#nov13">Nov 13</a></td><td><b>Original test</b><br><span class="pt">up to patch31 · <a href="versions/guide-v1.38.html">guide then</a></span><ul><li>All three Plan 1 setups (stacked imbalance, absorption, delta divergence) from 9:31 to 15:45, plus Plan 2.</li><li>Your daily LVLS zones counted as levels and targets.</li><li>Losses in a row raised from 3 to 10 (Nov 3).</li><li>Webull paper orders for every alert from Nov 12.</li><li>Daily loss stop raised from 1.5% to 10% (Nov 13).</li></ul></td><td class="n">10</td></tr>
+<tr class=""><td><a href="review/#nov16">Nov 16</a></td><td><b>Morning paper window</b><br><span class="pt">patch34, patch38 · <a href="versions/guide-v1.38.html">guide then</a></span><ul><li>Webull paper orders only for alerts from 9:31 to 11:00. Alerts still tracked all day.</li><li>LVLS zones removed from levels, targets, charts and Settings (Nov 15).</li></ul></td><td class="n">1</td></tr>
+<tr class="now"><td><a href="review/#nov17">Nov 17</a> – <a href="review/#dec4">Dec 4</a><br><span class="pt">still running</span></td><td><b>Frozen rules (current)</b><br><span class="pt">patch41, patch42</span><ul><li>Delta divergence switched off (kept as shadow trades).</li><li>Plan 1 stop must be at least 0.15% of price; same for Plan 2 single-print fills.</li><li>No new Plan 1 trades 11:00 to 12:30; stacked imbalance ends at 11:00, absorption at 13:30.</li><li>Targets count only when price trades 2 cents through; gapped stop entries fill at the worse price.</li><li>Shadow trades recorded; missed trades from Nov 19 (patch46).</li></ul></td><td class="n">13</td></tr>
+<tr class="subrow"><td><a href="review/#nov30">Nov 30</a> – <a href="review/#dec4">Dec 4</a><br><span class="pt">still running</span></td><td><b>↳ Shadow test of four proposed rules</b><br><span class="pt">patch52 · not traded</span><ul><li>Live rules and paper unchanged. An untraded copy adds: stacked longs need 4+ imbalances; 30 min wait after any loss on a stock; no absorption before 11:00; no new trades 9:45 to 10:15 on 10:00-release days.</li></ul></td><td class="n">5</td></tr>
+</tbody></table></div>
+<p class="histnote">Results for each period are on the review page (password needed). Updated through Dec 4.</p>
+<!-- HISTORY:END -->
 </section>
 
 <!-- 15 -->
-<section id="terms" data-t="Terms"><div class="kick">15 · Terms</div><h2>Words used in this guide</h2>
+<section id="fixes" data-t="Fixes"><div class="kick">15 · Fixes</div><h2>When something looks wrong</h2>
+<details><summary>Dashboard won't load</summary><div class="bd">Usually your private network connection is off, or the bot just restarted. <b>Reconnect, wait a minute, press F5.</b></div></details>
+<details><summary>Red "not updating" banner</summary><div class="bd">The page lost the bot, or Webull data stopped. <b>Press F5.</b> If it stays, look for a data alarm in Slack.</div></details>
+<details><summary>Status light is red</summary><div class="bd">No P/L post for 65 minutes in market hours, or a Webull data problem. <b>Check Slack for a data alarm or a "Bot started" line.</b> If there's nothing, check the dashboard loads.</div></details>
+<details><summary>9:15 says the paper account is NOT flat</summary><div class="bd">A position or order is left over. <b>Close it in Webull's paper app before 9:30.</b></div></details>
+<details><summary>No alerts for hours</summary><div class="bd">After 13:30 only Plan 2 can open trades, so quiet afternoons are normal. Otherwise a plan is halted, it's a no-trade date, or data stopped. <b>Check the plan status line on Live and any alarms.</b></div></details>
+<details><summary>No Slack posts today</summary><div class="bd">Weekends and NYSE holidays are silent on purpose. On a trading day, <b>check the status light and the dashboard.</b></div></details>
+<details><summary>Changed a setting, nothing happened</summary><div class="bd">The page may be old, or it was a symbol change, which needs a restart. <b>Press F5; ask Claude to restart the bot for symbol changes.</b> The Backtest tab won't change until you press Run backtest or the nightly run.</div></details>
+<details><summary>Webull data FAILING after a key change</summary><div class="bd">The Webull token needs approving again. <b>Ask Claude for the key-change steps</b> (edit the server's settings file, restart, approve the 2FA prompt).</div></details>
+</section>
+
+<!-- 16 -->
+<section id="terms" data-t="Terms"><div class="kick">16 · Terms</div><h2>Words used in this guide</h2>
 <div class="terms">
 <div class="term"><b>Footprint bar</b><span>A 1-minute bar showing, at each price, shares sold at the bid and bought at the offer.</span></div>
 <div class="term"><b>Bid / offer</b><span>Selling at the bid means a seller was in a hurry; buying at the offer means a buyer was.</span></div>
@@ -458,16 +522,21 @@ footer{padding:40px 0 70px;color:var(--muted);font-size:13px}
 <div class="term"><b>Stack</b><span>Three or more imbalances in a row on one side.</span></div>
 <div class="term"><b>VWAP</b><span>The day's volume-weighted average price. Above it the session leans up.</span></div>
 <div class="term"><b>POC · VAH · VAL</b><span>Yesterday's busiest price, and the top and bottom of its 70% value area.</span></div>
-<div class="term"><b>LVLS zones</b><span>Your daily supply, demand and gap zones per stock. They count as levels and targets.</span></div>
+<div class="term"><b>Block print</b><span>A single trade of 20,000+ shares or $2M+. Its price becomes a level for the day.</span></div>
+<div class="term"><b>Plan 1 · Plan 2</b><span>Footprint setups (stacked, absorption) and session-profile setups. Separate slots and halts.</span></div>
 <div class="term"><b>R</b><span>One unit of risk: entry to stop. +1R means you made what you risked.</span></div>
 <div class="term"><b>T1 · T2</b><span>First target (1R, half off) and second target (next level, at most 3R).</span></div>
 <div class="term"><b>Breakeven</b><span>Stop moved to the entry after T1, so the rest can't lose.</span></div>
 <div class="term"><b>ATR</b><span>Average range of the last 20 one-minute bars.</span></div>
 <div class="term"><b>Paper</b><span>Webull's simulated account: real orders, fake money.</span></div>
-<div class="term"><b>Halt</b><span>A plan stopped for the day by a risk rule.</span></div></div>
+<div class="term"><b>Halt</b><span>A plan stopped for the day by a risk rule.</span></div>
+<div class="term"><b>Shadow trade</b><span>A signal a rule switched off, scored as if taken but never traded.</span></div>
+<div class="term"><b>Missed trade</b><span>A signal the plan had no room for, scored the same way.</span></div>
+<div class="term"><b>With changes</b><span>The untraded copy of the bot running the four proposed rules.</span></div>
+<div class="term"><b>Patch</b><span>A numbered update to the bot's code. The Bot started line names the one running.</span></div></div>
 </section>
 </main>
-<footer><div class="wrap">Guide v1.38 · Nov 14, 2026. Describes the bot's rules for testing; not a recommendation to trade. <a href="#top" style="color:var(--muted)">Back to top ↑</a></div></footer>
+<footer><div class="wrap">Guide v1.65 · Dec 5, 2026 · rules as of patch53. Describes the bot's rules for testing; not a recommendation to trade. <a href="#top" style="color:var(--muted)">Back to top ↑</a></div></footer>
 <script>
 // ---- shared animated chart engine: render(t) draws the scene as it stands t seconds in ----
 var FP=(function(){
@@ -593,7 +662,6 @@ function rAt(s,t){var v=null;s.r.forEach(function(x){if(t>=x[0])v=x[1]});return 
 var root=document.documentElement;
 try{var th=localStorage.getItem("fpguide-theme");if(th)root.setAttribute("data-theme",th)}catch(e){}
 document.getElementById("theme").onclick=function(){var d=root.getAttribute("data-theme")?root.getAttribute("data-theme")==="dark":matchMedia("(prefers-color-scheme: dark)").matches,n=d?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("fpguide-theme",n)}catch(e){}};
-
 // progress bar + current section name
 var secs=[].slice.call(document.querySelectorAll("section[data-t]")),pb=document.getElementById("prog"),nc=document.getElementById("navcur");
 function onScroll(){var h=document.documentElement.scrollHeight-innerHeight;pb.style.width=(h>0?scrollY/h*100:0)+"%";var cur="";secs.forEach(function(s){if(s.getBoundingClientRect().top<120)cur=s.getAttribute("data-t")});nc.textContent=cur?"· "+cur:""}
@@ -604,7 +672,7 @@ var tk=document.getElementById("tickers");tk.querySelectorAll("span").forEach(fu
 // hero notifications
 var N=[["N","linear-gradient(135deg,#12b76a,#4f6bff)","NVDA LONG · Stacked imbalance","Market 207.55 · stop 207.30 · T1 207.80","10:42"],
  ["A","linear-gradient(135deg,#f04462,#ff8a3d)","AMD SHORT · Absorption","Sell stop 208.11 · stop 208.29 · T1 207.93","10:48"],
- ["T","linear-gradient(135deg,#9b5cff,#ff5ca8)","TSLA SHORT · Delta divergence","Sell stop 207.47 · stop 207.62 · T1 207.32","10:55"],
+ ["M","linear-gradient(135deg,#9b5cff,#ff5ca8)","META LONG · 80% rule (Plan 2)","Back inside value · stop 612.40 · T1 616.10","10:55"],
  ["✓","linear-gradient(135deg,#12b76a,#2fd38a)","NVDA · T2 hit","Trade closed +1.6R","10:51"]];
 var box=document.getElementById("notifs");box.innerHTML=N.map(function(n){return '<div class="nt"><div class="ic" style="background:'+n[1]+'">'+n[0]+'</div><div><b>'+n[2]+'</b><small>'+n[3]+'</small></div><span class="tm">'+n[4]+'</span></div>'}).join("");
 var nts=box.querySelectorAll(".nt"),top=0;
